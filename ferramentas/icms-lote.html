@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calcular Valor de ICMS em Lote</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f3f5f7;
+            color: #222;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1f4e79;
+            margin-top: 0;
+        }
+
+        .cabecalho {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            background: #eef4f8;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .aliquota {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 11px 18px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-calcular {
+            background: #1f4e79;
+            color: white;
+        }
+
+        .btn-calcular:hover {
+            background: #173b5c;
+        }
+
+        .btn-colar {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .btn-colar:hover {
+            background: #256628;
+        }
+
+        .btn-copiar {
+            background: #607d8b;
+            color: white;
+            padding: 9px 13px;
+            font-size: 13px;
+        }
+
+        .btn-copiar:hover {
+            background: #4f666f;
+        }
+
+        .btn-limpar {
+            background: #ddd;
+            color: #333;
+        }
+
+        .area-valores {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .titulo-valores {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1f4e79;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 6px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .numero {
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .resultado-container {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .resultado {
+            background: #f5f5f5;
+            font-weight: bold;
+            flex: 1;
+        }
+
+        .rodape {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Calcular Valor de ICMS em Lote</h1>
+
+    <div class="cabecalho">
+
+        <div class="aliquota">
+
+            <label for="aliquota">
+                Alíquota (%)
+            </label>
+
+            <input
+                type="text"
+                id="aliquota"
+                placeholder="Ex.: 4"
+            >
+
+        </div>
+
+        <button
+            class="btn-calcular"
+            onclick="calcular()"
+        >
+            Calcular
+        </button>
+
+    </div>
+
+
+    <!-- ÁREA DE VALORES E BOTÃO COLAR -->
+
+    <div class="area-valores">
+
+        <span class="titulo-valores">
+            Valores
+        </span>
+
+        <button
+            class="btn-colar"
+            onclick="colarValores()"
+        >
+            Colar valores
+        </button>
+
+    </div>
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>#</th>
+                <th>Valor</th>
+                <th>Resultado</th>
+            </tr>
+
+        </thead>
+
+        <tbody id="tabelaValores"></tbody>
+
+    </table>
+
+
+    <div class="rodape">
+
+        <span
+            class="status"
+            id="status"
+        >
+            0 valores preenchidos
+        </span>
+
+        <button
+            class="btn-limpar"
+            onclick="limpar()"
+        >
+            Limpar
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const quantidadeCampos = 10;
+
+
+    // =====================================================
+    // CRIA OS 10 CAMPOS
+    // =====================================================
+
+    function criarCampos() {
+
+        const tabela =
+            document.getElementById("tabelaValores");
+
+        for (let i = 0; i < quantidadeCampos; i++) {
+
+            const linha =
+                document.createElement("tr");
+
+            linha.innerHTML = `
+
+                <td class="numero">
+                    ${i + 1}
+                </td>
+
+                <td>
+                    <input
+                        type="text"
+                        class="campo-valor"
+                        placeholder="Informe o valor"
+                    >
+                </td>
+
+                <td>
+
+                    <div class="resultado-container">
+
+                        <input
+                            type="text"
+                            class="resultado"
+                            readonly
+                            placeholder="R$ 0,00"
+                        >
+
+                        <button
+                            class="btn-copiar"
+                            onclick="copiarResultado(${i})"
+                        >
+                            Copiar
+                        </button>
+
+                    </div>
+
+                </td>
+
+            `;
+
+            tabela.appendChild(linha);
+        }
+
+        adicionarColagem();
+
+    }
+
+
+    // =====================================================
+    // COLAGEM PELO CTRL + V
+    // =====================================================
+
+    function adicionarColagem() {
+
+        const campos =
+            document.querySelectorAll(".campo-valor");
+
+
+        campos.forEach(campo => {
+
+            campo.addEventListener("paste", function(event) {
+
+                const texto =
+                    event.clipboardData.getData("text");
+
+
+                if (!texto) {
+                    return;
+                }
+
+
+                event.preventDefault();
+
+
+                /*
+                    Aceita valores separados por:
+
+                    - quebra de linha
+                    - TAB
+                    - espaço
+                    - ponto e vírgula
+                */
+
+                const valores =
+                    texto
+                    .trim()
+                    .split(/[\s;]+/)
+                    .filter(valor => valor !== "");
+
+
+                const todosCampos =
+                    Array.from(
+                        document.querySelectorAll(".campo-valor")
+                    );
+
+
+                /*
+                    Descobre em qual campo
+                    o usuário clicou.
+                */
+
+                const campoInicial =
+                    todosCampos.indexOf(this);
+
+
+                /*
+                    Coloca cada valor
+                    em um campo abaixo do outro.
+                */
+
+                valores.forEach((valor, index) => {
+
+                    const posicao =
+                        campoInicial + index;
+
+
+                    if (posicao < todosCampos.length) {
+
+                        todosCampos[posicao].value =
+                            formatarValorDigitado(valor);
+
+                    }
+
+                });
+
+
+                atualizarStatus();
+
+            });
+
+        });
+
+    }
+
+
+    // =====================================================
+    // BOTÃO COLAR VALORES
+    // =====================================================
+
+    async function colarValores() {
+
+        try {
+
+            const texto =
+                await navigator.clipboard.readText();
+
+
+            if (!texto) {
+
+                alert(
+                    "A área de transferência está vazia."
+                );
+
+                return;
+
+            }
+
+
+            const valores =
+                texto
+                .trim()
+                .split(/[\s;]+/)
+                .filter(valor => valor !== "");
+
+
+            const campos =
+                document.querySelectorAll(".campo-valor");
+
+
+            /*
+                O botão "Colar valores"
+                sempre começa pelo primeiro campo.
+            */
+
+            valores.forEach((valor, index) => {
+
+                if (index < campos.length) {
+
+                    campos[index].value =
+                        formatarValorDigitado(valor);
+
+                }
+
+            });
+
+
+            atualizarStatus();
+
+
+        } catch (erro) {
+
+            alert(
+                "Não foi possível acessar a área de transferência. " +
+                "Verifique a permissão do navegador."
+            );
+
+        }
+
+    }
+
+
+    // =====================================================
+    // FORMATA O VALOR
+    // =====================================================
+
+    function formatarValorDigitado(valor) {
+
+        valor = valor.trim();
+
+
+        /*
+            Se o valor já vier no padrão brasileiro,
+            mantém a vírgula.
+
+            Exemplo:
+            1234,56
+        */
+
+        if (valor.includes(",")) {
+
+            return valor;
+
+        }
+
+
+        /*
+            Se vier com ponto decimal:
+
+            1234.56
+
+            converte para:
+
+            1234,56
+        */
+
+        if (valor.includes(".")) {
+
+            const partes =
+                valor.split(".");
+
+            if (
+                partes.length === 2 &&
+                partes[1].length <= 2
+            ) {
+
+                return valor.replace(".", ",");
+
+            }
+
+        }
+
+
+        return valor;
+
+    }
+
+
+    // =====================================================
+    // CONVERTE PARA NÚMERO
+    // =====================================================
+
+    function converterNumero(valor) {
+
+        if (!valor) {
+            return NaN;
+        }
+
+
+        valor = valor
+            .toString()
+            .replace(/R\$/g, "")
+            .replace(/\s/g, "");
+
+
+        /*
+            Trata formato brasileiro:
+
+            1.234,56
+
+            vira:
+
+            1234.56
+        */
+
+        if (
+            valor.includes(".") &&
+            valor.includes(",")
+        ) {
+
+            valor =
+                valor
+                .replace(/\./g, "")
+                .replace(",", ".");
+
+        }
+
+        else if (valor.includes(",")) {
+
+            valor =
+                valor.replace(",", ".");
+
+        }
+
+
+        return parseFloat(valor);
+
+    }
+
+
+    // =====================================================
+    // CALCULAR
+    // =====================================================
+
+    function calcular() {
+
+        const aliquota =
+            converterNumero(
+                document.getElementById("aliquota").value
+            );
+
+
+        if (isNaN(aliquota)) {
+
+            alert("Informe uma alíquota válida.");
+
+            return;
+
+        }
+
+
+        const valores =
+            document.querySelectorAll(".campo-valor");
+
+        const resultados =
+            document.querySelectorAll(".resultado");
+
+
+        valores.forEach((campo, index) => {
+
+            const valor =
+                converterNumero(campo.value);
+
+
+            if (!isNaN(valor)) {
+
+                const resultado =
+                    valor * (aliquota / 100);
+
+
+                resultados[index].value =
+                    formatarMoeda(resultado);
+
+            }
+
+            else {
+
+                resultados[index].value = "";
+
+            }
+
+        });
+
+    }
+
+
+    // =====================================================
+    // COPIAR RESULTADO
+    // =====================================================
+
+    async function copiarResultado(index) {
+
+        const resultados =
+            document.querySelectorAll(".resultado");
+
+        const resultado =
+            resultados[index].value;
+
+
+        if (!resultado) {
+
+            alert("Não há resultado para copiar.");
+
+            return;
+
+        }
+
+
+        try {
+
+            /*
+                Remove o "R$" antes de copiar.
+
+                Exemplo:
+
+                R$ 50,00
+
+                será copiado como:
+
+                50,00
+            */
+
+            const valorParaCopiar =
+                resultado
+                .replace("R$", "")
+                .trim();
+
+
+            await navigator.clipboard.writeText(
+                valorParaCopiar
+            );
+
+
+            const botoes =
+                document.querySelectorAll(".btn-copiar");
+
+
+            const botao =
+                botoes[index];
+
+
+            const textoOriginal =
+                botao.textContent;
+
+
+            botao.textContent =
+                "Copiado!";
+
+
+            setTimeout(() => {
+
+                botao.textContent =
+                    textoOriginal;
+
+            }, 1200);
+
+
+        } catch (erro) {
+
+            alert(
+                "Não foi possível copiar o resultado."
+            );
+
+        }
+
+    }
+
+
+    // =====================================================
+    // FORMATA COMO R$
+    // =====================================================
+
+    function formatarMoeda(valor) {
+
+        return valor.toLocaleString("pt-BR", {
+
+            style: "currency",
+
+            currency: "BRL"
+
+        });
+
+    }
+
+
+    // =====================================================
+    // STATUS
+    // =====================================================
+
+    function atualizarStatus() {
+
+        const campos =
+            document.querySelectorAll(".campo-valor");
+
+
+        let quantidade = 0;
+
+
+        campos.forEach(campo => {
+
+            if (campo.value.trim() !== "") {
+
+                quantidade++;
+
+            }
+
+        });
+
+
+        document.getElementById("status").textContent =
+            `${quantidade} valor(es) preenchido(s)`;
+
+    }
+
+
+    // =====================================================
+    // LIMPAR
+    // =====================================================
+
+    function limpar() {
+
+        document
+            .querySelectorAll("input")
+            .forEach(campo => {
+
+                campo.value = "";
+
+            });
+
+
+        atualizarStatus();
+
+    }
+
+
+    // =====================================================
+    // INICIALIZA
+    // =====================================================
+
+    criarCampos();
+
+</script>
+
+</body>
+</html>

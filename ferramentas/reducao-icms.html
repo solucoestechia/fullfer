@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central de Calculadoras - Índice de Redução de ICMS</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 30px 20px;
+}
+
+/* Container expandido para 1200px para melhor enquadramento na tela */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    background: #1e293b;
+    border-radius: 18px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    border: 1px solid #334155;
+    overflow: hidden;
+}
+
+/* Header com letras maiores */
+.header {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    padding: 30px 30px 20px 30px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+.header h1 {
+    font-size: 28px;
+    color: #38bdf8;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.header p {
+    font-size: 15px;
+    color: #94a3b8;
+}
+
+/* Navegação por Abas */
+.tabs-nav {
+    display: flex;
+    background: #0f172a;
+    padding: 10px;
+    gap: 10px;
+    border-bottom: 1px solid #334155;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 14px 12px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tab-btn:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+    background: #38bdf8;
+    color: #0f172a;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+}
+
+/* Conteúdo das Abas */
+.content {
+    padding: 35px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Grid de Duas Colunas com mais espaçamento */
+.grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+}
+
+@media (max-width: 900px) {
+    .grid-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Formulário e Inputs em escala maior */
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+label:first-child {
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 18px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+}
+
+input::placeholder {
+    color: #64748b;
+}
+
+.btn-calcular {
+    width: 100%;
+    margin-top: 26px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.btn-calcular:hover {
+    background: #7dd3fc;
+    transform: translateY(-1px);
+}
+
+/* Coluna Lateral Informativa Ampliada */
+.painel-guia {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+}
+
+.painel-guia h4 {
+    color: #38bdf8;
+    font-size: 17px;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 10px;
+}
+
+.painel-guia p {
+    font-size: 15px;
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+/* Container de Imagem Maior e Clicável */
+.imagem-container {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #334155;
+    background: #1e293b;
+    margin-top: auto;
+}
+
+.imagem-container a {
+    display: block;
+    text-decoration: none;
+}
+
+.imagem-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-bottom: 1px solid #334155;
+    transition: transform 0.2s ease;
+}
+
+.imagem-container:hover img {
+    transform: scale(1.02);
+}
+
+.imagem-legenda {
+    padding: 10px;
+    font-size: 13px;
+    color: #38bdf8;
+    background: #0f172a;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Área de Resultado Expandida */
+.resultado {
+    display: none;
+    margin-top: 24px;
+    padding: 22px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-left: 5px solid #38bdf8;
+}
+
+.resultado h3 {
+    color: #38bdf8;
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+.linha {
+    margin-bottom: 14px;
+}
+
+.linha:last-child {
+    margin-bottom: 0;
+}
+
+.valor-destaque {
+    font-size: 22px;
+    font-weight: bold;
+    color: #f8fafc;
+}
+
+.indice-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.indice {
+    font-size: 32px;
+    color: #38bdf8;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    flex: 1;
+}
+
+.btn-copiar {
+    width: auto;
+    padding: 12px 20px;
+    background: #22c55e;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-copiar:hover {
+    background: #16a34a;
+}
+
+.msg-copiado {
+    display: none;
+    margin-top: 12px;
+    color: #4ade80;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.aviso {
+    margin-top: 18px;
+    padding: 14px;
+    background: rgba(234, 179, 8, 0.1);
+    border-left: 4px solid #eab308;
+    border-radius: 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.footer {
+    padding: 18px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    border-top: 1px solid #334155;
+    background: #0f172a;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Calculadora de Índice de Redução</h1>
+        <p>Ferramenta de conferência para documentos fiscais (ICMS e ICMS-ST)</p>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <div class="tabs-nav">
+        <button class="tab-btn active" id="btn-tab-xml" onclick="alternarAba('xml')">
+            📄 Dados do XML (ICMS-ST)
+        </button>
+        <button class="tab-btn" id="btn-tab-percentual" onclick="alternarAba('percentual')">
+            % Por Percentual (%)
+        </button>
+    </div>
+
+    <div class="content">
+
+        <!-- ABA 1: CALCULADORA POR XML -->
+        <div class="tab-content active" id="tab-xml">
+            <div class="grid-2col">
+                
+                <!-- Coluna Esquerda: Formulário de Entrada -->
+                <div class="col-form">
+                    <label>Valor Total dos Produtos (R$)</label>
+                    <input class="input-xml" id="produtos" type="text" inputmode="numeric" placeholder="0,00">
+
+                    <label>Valor do IPI (R$)</label>
+                    <input class="input-xml" id="ipi" type="text" inputmode="numeric" placeholder="0,00">
+
+                    <label>Outras Despesas (R$)</label>
+                    <input class="input-xml" id="outras" type="text" inputmode="numeric" placeholder="0,00">
+
+                    <label>IVA (%) informado no XML</label>
+                    <input class="input-xml" id="iva" type="text" inputmode="numeric" placeholder="0,00">
+
+                    <label>Base de Cálculo do ICMS-ST (R$)</label>
+                    <input class="input-xml" id="baseST" type="text" inputmode="numeric" placeholder="0,00">
+
+                    <button class="btn-calcular" onclick="calcularXML()">Calcular Índice de Redução</button>
+
+                    <div class="resultado" id="res-xml">
+                        <h3>Resultado da Apuração</h3>
+                        <div class="linha">
+                            <span style="font-size: 14px; color: #94a3b8;">Base de ST sem Redução:</span><br>
+                            <span class="valor-destaque" id="baseOriginal">R$ 0,00</span>
+                        </div>
+                        <div class="linha" style="margin-top: 14px;">
+                            <span style="font-size: 14px; color: #94a3b8;">Índice de Redução Calculado:</span>
+                            <div class="indice-box">
+                                <div class="indice" id="indice-xml">0,000000</div>
+                                <button class="btn-copiar" onclick="copiarIndice(fatorXML, 'msg-copiado-xml')">📋 Copiar</button>
+                            </div>
+                            <div class="msg-copiado" id="msg-copiado-xml">✅ Copiado (5 casas decimais com vírgula)!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Descrição e Imagem Explicativa -->
+                <div class="col-guia">
+                    <div class="painel-guia">
+                        <h4>📌 Para que serve esta calculadora?</h4>
+                        <p>
+                            Esta calculadora foi desenvolvida para encontrar o índice de redução aplicado pelo fornecedor na NFE pela <b>tela comparativa do ADM</b>, onde podemos informar o valor total dos produtos, valor de IPI e outras despesas (se houver), IVA e a base de ST.
+                        </p>
+                        <p>
+                            Com essas informações, encontramos o índice de redução exato, onde pode ser ajustado diretamente no <b>NCM do produto</b>.
+                        </p>
+                        
+                        <div class="imagem-container">
+                            <a href="https://img.lightshot.app/7eMYHemJTsqJIsGtMT0LuA.png" target="_blank" title="Clique para expandir a imagem original em alta resolução">
+                                <img src="https://img.lightshot.app/7eMYHemJTsqJIsGtMT0LuA.png" alt="Exemplo da Tela Comparativa ADM">
+                                <div class="imagem-legenda">🔍 Clique na imagem para ampliar em nova aba</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ABA 2: CALCULADORA POR PERCENTUAL -->
+        <div class="tab-content" id="tab-percentual">
+            <div class="grid-2col">
+                
+                <!-- Coluna Esquerda: Formulário de Entrada -->
+                <div class="col-form">
+                    <label>Percentual de Redução da Base (%)</label>
+                    <input class="input-perc" id="perc-valor" type="text" inputmode="numeric" placeholder="Ex.: 54,87">
+
+                    <button class="btn-calcular" onclick="calcularPercentual()">Calcular Índice</button>
+
+                    <div class="resultado" id="res-perc">
+                        <h3>Índice Gerado</h3>
+                        <div class="linha">
+                            <span style="font-size: 14px; color: #94a3b8;">Índice para informar no sistema:</span>
+                            <div class="indice-box">
+                                <div class="indice" id="indice-perc">0,00000</div>
+                                <button class="btn-copiar" onclick="copiarIndice(fatorPerc, 'msg-copiado-perc')">📋 Copiar</button>
+                            </div>
+                            <div class="msg-copiado" id="msg-copiado-perc">✅ Copiado (5 casas decimais com vírgula)!</div>
+                        </div>
+                        <div class="aviso">
+                            <b>Dica:</b> Este índice corresponde ao fator decimal utilizado para aplicação do benefício fiscal no sistema.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Descrição e Imagem Explicativa -->
+                <div class="col-guia">
+                    <div class="painel-guia">
+                        <h4>📌 Como identificar o percentual de redução?</h4>
+                        <p>
+                            Esta opção serve para encontrar o índice de redução a partir do <b>percentual de redução aplicado na nota fiscal</b>.
+                        </p>
+                        <p>
+                            Você pode identificar esse percentual facilmente na <b>tela de visualização do XML no ADM</b> ou diretamente nas tags do XML da nota fiscal.
+                        </p>
+                        
+                        <div class="imagem-container">
+                            <a href="https://img.lightshot.app/axomp_gtRBSLSJ-aF0RhZQ.png" target="_blank" title="Clique para expandir a imagem original em alta resolução">
+                                <img src="https://img.lightshot.app/axomp_gtRBSLSJ-aF0RhZQ.png" alt="Exemplo do Percentual de Redução no XML/ADM">
+                                <div class="imagem-legenda">🔍 Clique na imagem para ampliar em nova aba</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Desenvolvido para conferência rápida de documentos fiscais eletrônicos.
+    </div>
+
+</div>
+
+<script>
+
+let fatorXML = 0;
+let fatorPerc = 0;
+
+function alternarAba(aba) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+    document.getElementById('btn-tab-' + aba).classList.add('active');
+    document.getElementById('tab-' + aba).classList.add('active');
+}
+
+function aplicarMascara(event) {
+    let input = event.target;
+    let valor = input.value.replace(/\D/g, '');
+    
+    if (valor === '') {
+        input.value = '';
+        return;
+    }
+    
+    valor = (parseInt(valor, 10) / 100).toFixed(2);
+    valor = valor.replace('.', ',');
+    valor = valor.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    
+    input.value = valor;
+}
+
+function desformatarMascara(valor) {
+    if (!valor) return 0;
+    let numeroStr = valor.replace(/\./g, '').replace(',', '.');
+    return parseFloat(numeroStr) || 0;
+}
+
+const inputsXML = document.querySelectorAll(".input-xml");
+inputsXML.forEach((input, index) => {
+    input.addEventListener("input", aplicarMascara);
+    input.addEventListener("focus", function() { setTimeout(() => input.select(), 0); });
+    
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            if (index < inputsXML.length - 1) {
+                inputsXML[index + 1].focus();
+            } else {
+                calcularXML();
+            }
+        }
+    });
+});
+
+const inputsPerc = document.querySelectorAll(".input-perc");
+inputsPerc.forEach((input) => {
+    input.addEventListener("input", aplicarMascara);
+    input.addEventListener("focus", function() { setTimeout(() => input.select(), 0); });
+    
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            calcularPercentual();
+        }
+    });
+});
+
+function moeda(valor){
+    return Number(valor).toLocaleString('pt-BR',{ style:'currency', currency:'BRL' });
+}
+
+function indiceExibicao(valor){
+    return Number(valor).toLocaleString('pt-BR',{ minimumFractionDigits:6, maximumFractionDigits:6 });
+}
+
+function calcularXML(){
+    let produtos = desformatarMascara(document.getElementById("produtos").value);
+    let ipi = desformatarMascara(document.getElementById("ipi").value);
+    let outras = desformatarMascara(document.getElementById("outras").value);
+    let iva = desformatarMascara(document.getElementById("iva").value) / 100;
+    let baseST = desformatarMascara(document.getElementById("baseST").value);
+
+    let baseOriginalCalc = (produtos + ipi + outras) * (1 + iva);
+
+    fatorXML = (baseOriginalCalc === 0) ? 0 : baseST / baseOriginalCalc;
+
+    document.getElementById("res-xml").style.display = "block";
+    document.getElementById("baseOriginal").innerHTML = moeda(baseOriginalCalc);
+    document.getElementById("indice-xml").innerHTML = indiceExibicao(fatorXML);
+    document.getElementById("msg-copiado-xml").style.display = "none";
+}
+
+function calcularPercentual(){
+    let perc = desformatarMascara(document.getElementById("perc-valor").value);
+
+    if (perc < 0 || perc > 100) {
+        alert("Informe um percentual válido entre 0 e 100.");
+        return;
+    }
+
+    fatorPerc = (100 - perc) / 100;
+
+    document.getElementById("res-perc").style.display = "block";
+    document.getElementById("indice-perc").innerHTML = indiceExibicao(fatorPerc);
+    document.getElementById("msg-copiado-perc").style.display = "none";
+}
+
+function copiarIndice(fatorValor, idMensagem){
+    let strFator = fatorValor.toFixed(10);
+    let partes = strFator.split('.');
+    
+    let valorCopiado = partes[0] + ',' + partes[1].substring(0, 5);
+    
+    navigator.clipboard.writeText(valorCopiado);
+
+    let aviso = document.getElementById(idMensagem);
+    aviso.style.display = "block";
+
+    setTimeout(function(){
+        aviso.style.display = "none";
+    }, 2500);
+}
+
+</script>
+
+</body>
+</html>

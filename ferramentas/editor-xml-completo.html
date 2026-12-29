@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editor completo – XML NF-e</title>
+<meta name="claude:search" content="Editor de XML de NF-e no navegador. Carrega um XML, permite alterar emitente, destinatário, itens (código, descrição, impostos ICMS e ST) e totais, e baixa uma cópia editada sem mudar o resto do arquivo. Possui colar inteligente de dados do destinatário. Usado para testes em ERP.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#d9dde3;--ac:#1f6feb;--acx:#fff;--chg:#e3f6e8;--warn:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343a42;--ac:#4c8dff;--acx:#0b1220;--chg:#17331f;--warn:#e3b341}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343a42;--ac:#4c8dff;--acx:#0b1220;--chg:#17331f;--warn:#e3b341}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+p.s{color:var(--mut);margin:0 0 16px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.side{position:sticky;top:16px}
+.side h3{font-size:14px;margin:12px 0 4px}.side h3:first-child{margin-top:0}
+.side p,.side li{font-size:13px;color:var(--mut);margin:0 0 6px}
+.side ol{padding-left:18px;margin:0}
+@media(max-width:900px){.lay{grid-template-columns:1fr}.side{position:static}}
+.drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:26px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--ac)}
+.card,details.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:14px}
+details.sec>summary{cursor:pointer;font-weight:600;list-style:none}
+details.sec>summary::before{content:"＋ ";color:var(--ac)}
+details.sec[open]>summary::before{content:"－ "}
+details.sec>.in{margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+select,input,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}
+label b{color:var(--tx);font-weight:600}label i{opacity:.6;font-style:normal}
+label input{width:100%;margin-top:2px}
+input.c{background:var(--chg)}
+.w2{grid-column:span 2}
+@media(max-width:520px){.w2{grid-column:span 1}}
+textarea{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+.msg{color:var(--mut);font-size:13px}
+.ih,details.it>summary{display:grid;grid-template-columns:34px 90px minmax(0,1fr) 90px 120px 110px;gap:8px;align-items:center}
+.ih{font-size:11px;color:var(--mut);text-transform:uppercase;padding:0 8px;margin-top:6px}
+details.it{border:1px solid var(--bd);border-radius:8px;margin-top:6px;background:var(--bg)}
+details.it>summary{cursor:pointer;padding:8px;list-style:none;font-size:14px}
+details.it>summary::-webkit-details-marker{display:none}
+details.it>summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.it>summary .c0::before{content:"＋";color:var(--ac);margin-right:4px}
+details.it[open]>summary .c0::before{content:"－"}
+.ib{padding:4px 12px 14px}
+.ib h2{margin-top:10px}
+.wrap{overflow-x:auto}.wrap>div{min-width:640px}
+@media(max-width:640px){.ih{display:none}details.it>summary{grid-template-columns:34px 1fr 1fr}.c3,.c5{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Editor completo – XML de NF-e</h1>
+<p class="s">Edite emitente, destinatário, itens, impostos e totais. O resto do arquivo permanece idêntico, caractere por caractere. Tudo roda no navegador; o XML não é enviado a lugar nenhum.</p>
+<div class="lay"><div>
+<div class="drop" id="drop">Arraste o XML aqui ou clique para escolher<input type="file" id="file" accept=".xml,text/xml" hidden></div>
+
+<div class="card" id="box" hidden>
+  <div class="bar">
+    <div><strong id="fname"></strong><div class="msg" id="info"></div><div class="msg" id="st"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="reset">Restaurar original</button><button class="p" id="save">Baixar XML editado</button></div>
+  </div>
+  <label id="nl" hidden style="margin-top:10px;color:var(--tx);font-size:14px"><input type="checkbox" id="norm" checked style="width:auto;margin:0 6px 0 0">Corrigir estrutura do XML (acrescenta <code>nItem</code> no <code>&lt;det&gt;</code>, como o ADM exige)</label>
+</div>
+
+<div id="app" hidden>
+<details class="sec" id="s_ide"><summary>Dados da nota</summary><div class="in g" id="g_ide"></div></details>
+<details class="sec" id="s_e"><summary>Emitente (remetente)</summary><div class="in g" id="g_e"></div></details>
+<details class="sec" open id="s_d"><summary>Destinatário</summary><div class="in">
+  <div class="card" style="margin:0 0 12px"><h2>Colar inteligente</h2>
+    <p class="msg" style="margin:0 0 8px">Copie o bloco &lt;dest&gt; (ou &lt;emit&gt;) de outro XML e cole aqui. Cada dado vai para o campo certo.</p>
+    <textarea id="ta" rows="2" placeholder="Cole aqui com Ctrl+V…"></textarea>
+    <div class="bar" style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="who"><option value="d">Aplicar no destinatário</option><option value="e">Aplicar no emitente</option></select>
+      <button class="p" id="pb">Colar da área de transferência</button><button id="useb" hidden>Aplicar dados salvos</button></div><span class="msg" id="pm"></span></div>
+  </div>
+  <div class="g" id="g_d"></div></div></details>
+<details class="sec" open id="s_i"><summary>Itens <span class="msg" id="ni"></span></summary><div class="in">
+  <div class="bar"><span class="msg">Clique no item para expandir e editar produto e impostos.</span><button id="dup">Corrigir cProd repetidos (add letra)</button></div>
+  <div class="wrap"><div><div class="ih"><span>Item</span><span>cProd</span><span>Descrição</span><span>Qtde</span><span>Total</span><span>ICMS</span></div><div id="items"></div></div></div>
+</div></details>
+<details class="sec" id="s_t"><summary>Totais da nota</summary><div class="in">
+  <div class="g" id="g_t"></div>
+  <div class="bar" style="margin-top:10px"><span class="msg">Soma base/valor de ICMS, ST e produtos a partir dos itens. O valor total da nota (vNF) não é recalculado.</span><button id="sum">Somar itens nos totais</button></div>
+</div></details>
+</div>
+</div>
+
+<aside class="side"><div class="card" style="margin-top:0">
+<h3>Para que serve</h3>
+<p>Altera dados de um XML de NF-e (emitente, destinatário, itens, impostos e totais) para testar no ERP. Só o texto dos campos muda; a estrutura do arquivo é preservada.</p>
+<h3>Passo a passo</h3>
+<ol>
+<li>Carregue o XML.</li>
+<li>Destinatário: use o Colar inteligente com o bloco <b>&lt;dest&gt;</b> até <b>&lt;/dest&gt;</b> de um XML da sua base.</li>
+<li>Itens: clique no item para expandir. Edite código, descrição, valores, base e valor de ICMS e ST.</li>
+<li>Se mudou impostos, use <b>Somar itens nos totais</b> e confira os totais.</li>
+<li>Baixe o XML editado e carregue no ADM.</li>
+</ol>
+<h3>Bom saber</h3>
+<p>Campos alterados ficam em verde. Só campos que já existem no XML aparecem para edição.</p>
+<p>A assinatura digital original deixa de valer: use só em testes.</p>
+</div></aside>
+</div>
+</main>
+<script>
+(()=>{
+const $=i=>document.getElementById(i);
+let raw="",enc="utf-8",name="nfe.xml",F=[],items=[],P={},S={};
+const unesc=s=>s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// [tag, rótulo, máx, tipo (n=dígitos, d=decimal, t=texto), largo]
+const PARTY=[
+["CNPJ","CNPJ",14,"n","ed"],["CPF","CPF",11,"n","ed"],["idEstrangeiro","ID estrangeiro",20,"t","d"],
+["xNome","Nome / Razão social",60,"t","ed",1],["xFant","Nome fantasia",60,"t","e",1],["IE","Inscrição estadual",14,"t","ed"],["IEST","IE do subst. tributário",14,"t","e"],
+["indIEDest","indIEDest",1,"n","d"],["IM","Inscrição municipal",15,"t","ed"],["CNAE","CNAE",7,"n","e"],["CRT","CRT",1,"n","e"],["ISUF","SUFRAMA",9,"n","d"],["email","E-mail",60,"t","d",1],
+["xLgr","Logradouro",60,"t","ed",1],["nro","Número",60,"t","ed"],["xCpl","Complemento",60,"t","ed"],["xBairro","Bairro",60,"t","ed"],
+["cMun","Código do município (IBGE)",7,"n","ed"],["xMun","Município",60,"t","ed"],["UF","UF",2,"t","ed"],["CEP","CEP",8,"n","ed"],
+["cPais","Código do país",4,"n","ed"],["xPais","País",60,"t","ed"],["fone","Telefone",14,"n","ed"]];
+const pd=w=>PARTY.filter(d=>d[4].includes(w)).map(d=>[d[0],d[1],d[2],d[3],d[5]]);
+const IDE=[["nNF","Número da nota",9,"n"],["serie","Série",3,"n"],["natOp","Natureza da operação",60,"t",1],["dhEmi","Data/hora de emissão",25,"t"]];
+const PROD=[["cProd","Código (cProd)",60,"t"],["xProd","Descrição (xProd)",120,"t",1],["cEAN","EAN (cEAN)",14,"t"],["NCM","NCM",8,"n"],["CFOP","CFOP",4,"n"],
+["uCom","Unidade",6,"t"],["qCom","Quantidade",15,"d"],["vUnCom","Valor unitário",21,"d"],["vProd","Valor total (vProd)",15,"d"],["uTrib","Unid. tributável",6,"t"],["qTrib","Qtde tributável",15,"d"],["vUnTrib","Valor unit. tributável",21,"d"],
+["vFrete","Frete",15,"d"],["vSeg","Seguro",15,"d"],["vDesc","Desconto",15,"d"],["vOutro","Outras despesas",15,"d"]];
+const ICMS=[["CST","CST",2,"n"],["CSOSN","CSOSN",3,"n"],["vBC","Base de ICMS",15,"d"],["pICMS","Alíquota ICMS %",7,"d"],["vICMS","Valor ICMS",15,"d"],
+["vBCST","Base ST",15,"d"],["pICMSST","Alíquota ST %",7,"d"],["vICMSST","Valor ST",15,"d"]];
+const TOT=[["vBC","Base de ICMS",15,"d"],["vICMS","Valor ICMS",15,"d"],["vBCST","Base ST",15,"d"],["vST","Valor ST",15,"d"],["vProd","Total produtos",15,"d"],
+["vFrete","Frete",15,"d"],["vSeg","Seguro",15,"d"],["vDesc","Desconto",15,"d"],["vOutro","Outras despesas",15,"d"],["vNF","Valor total da nota",15,"d"]];
+
+const blk=(src,base,re)=>{const m=src.match(re);return m?{s:m[0],o:base+m.index}:null};
+function grab(b,defs,g){
+  const out=[];if(!b)return out;
+  defs.forEach(d=>{
+    const m=b.s.match(new RegExp("<"+d[0]+">([\\s\\S]*?)</"+d[0]+">"));if(!m)return;
+    const st=b.o+m.index+d[0].length+2,v=unesc(m[1]);
+    const f={t:d[0],l:d[1],max:d[2],k:d[3],w:d[4],start:st,end:st+m[1].length,orig:v,val:v,g};
+    F.push(f);out.push(f);
+  });
+  return out;
+}
+const fv=(a,t)=>{const f=a.filter(x=>x.t===t)[0];return f?f.val:""};
+const cnt=()=>{const c={};items.forEach(it=>{const v=fv(it.p,"cProd");c[v]=(c[v]||0)+1});return c};
+
+function load(file){
+  name=file.name;
+  const r=new FileReader();
+  r.onload=()=>{
+    const buf=new Uint8Array(r.result);
+    const head=String.fromCharCode.apply(null,buf.slice(0,200));
+    const m=head.match(/encoding=["']([^"']+)["']/i);
+    enc=m?m[1].toLowerCase():"utf-8";
+    if(enc!=="utf-8"&&enc!=="iso-8859-1")enc="utf-8";
+    raw=new TextDecoder(enc).decode(buf);
+    parse();
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function parse(){
+  F=[];items=[];P={};S={};
+  const B=re=>blk(raw,0,re);
+  S.ide=grab(B(/<ide>[\s\S]*?<\/ide>/),IDE,"ide");
+  P.e=grab(B(/<emit>[\s\S]*?<\/emit>/),pd("e"),"emit");
+  P.d=grab(B(/<dest>[\s\S]*?<\/dest>/),pd("d"),"dest");
+  S.tot=grab(B(/<ICMSTot>[\s\S]*?<\/ICMSTot>/),TOT,"tot");
+  const re=/<det\b[^>]*>[\s\S]*?<\/det>/g;let m;
+  while((m=re.exec(raw))){
+    const s=m[0],o=m.index,na=s.match(/^<det\b[^>]*\bnItem="(\d+)"/);
+    items.push({n:na?na[1]:(s.match(/<nItem>(\d+)</)||[0,items.length+1])[1],
+      p:grab(blk(s,o,/<prod>[\s\S]*?<\/prod>/),PROD,"prod"),
+      i:grab(blk(s,o,/<ICMS>[\s\S]*?<\/ICMS>/),ICMS,"icms")});
+  }
+  if(!F.length){alert("Não encontrei dados de NF-e neste arquivo. Confira se é um XML de NF-e.");return}
+  $("fname").textContent=name;
+  $("nl").hidden=!/<det>\s*<nItem>/.test(raw);
+  const em=raw.match(/<emit>[\s\S]*?<\/emit>/);
+  $("info").textContent="NF "+(fv(S.ide,"nNF")||"?")+" · emitente: "+(em?unesc((em[0].match(/<xNome>([^<]*)/)||[0,"?"])[1]):"?")+" · "+items.length+" itens · "+enc.toUpperCase();
+  $("ni").textContent="("+items.length+")";
+  $("box").hidden=false;$("app").hidden=false;
+  [["g_ide",S.ide],["g_e",P.e],["g_d",P.d],["g_t",S.tot]].forEach(([id,a])=>{const g=$(id);g.innerHTML="";a.forEach(f=>g.appendChild(widget(f)))});
+  $("s_e").hidden=!P.e.length;$("s_d").hidden=!P.d.length;$("s_t").hidden=!S.tot.length;$("s_ide").hidden=!S.ide.length;
+  renderItems();
+  try{$("useb").hidden=!localStorage.getItem("p_"+$("who").value)}catch(e){}
+  stat();
+}
+
+function widget(f){
+  const lb=document.createElement("label");
+  if(f.w)lb.className="w2";
+  lb.innerHTML="<b>"+f.l+"</b> <i>&lt;"+f.t+"&gt;</i>";
+  const inp=document.createElement("input");
+  inp.value=f.val;inp.maxLength=f.max;f.inp=inp;
+  inp.oninput=()=>{f.val=inp.value;touch(f)};
+  inp.onblur=()=>{let v=inp.value;if(f.k==="n")v=v.replace(/\D/g,"");if(f.k==="d")v=v.replace(",",".");if(v!==inp.value){inp.value=v;f.val=v;touch(f)}};
+  lb.appendChild(inp);mark(f);return lb;
+}
+const mark=f=>{if(f.inp)f.inp.className=f.val!==f.orig?"c":""};
+function touch(f){mark(f);items.forEach(sumItem);stat()}
+function setv(f,v){f.val=v;if(f.inp)f.inp.value=v;touch(f)}
+function stat(){
+  const ch=F.filter(f=>f.val!==f.orig).length,c=cnt(),d=Object.keys(c).filter(k=>k&&c[k]>1).length;
+  $("st").textContent=(ch?ch+" campo(s) alterado(s). ":"Nenhuma alteração ainda. ")+(d?d+" cProd repetido(s) (⚠ nos itens).":"");
+}
+
+function sumItem(it){
+  const c=it.cells;if(!c)return;
+  const code=fv(it.p,"cProd"),dup=code&&cnt()[code]>1;
+  c[0].textContent=it.n;c[1].textContent=code+(dup?" ⚠":"");c[1].title=dup?"cProd repetido":"";
+  c[2].textContent=fv(it.p,"xProd");c[3].textContent=fv(it.p,"qCom");c[4].textContent="R$ "+fv(it.p,"vProd");c[5].textContent=fv(it.i,"vICMS")||"—";
+}
+function renderItems(){
+  const box=$("items");box.innerHTML="";
+  items.forEach(it=>{
+    const d=document.createElement("details");d.className="it";
+    const sm=document.createElement("summary");
+    it.cells=[0,1,2,3,4,5].map(i=>{const s=document.createElement("span");s.className="c"+i;sm.appendChild(s);return s});
+    d.appendChild(sm);
+    const w=document.createElement("div");w.className="ib";
+    [["Produto",it.p],["ICMS e ST",it.i]].forEach(([t,a])=>{
+      if(!a.length)return;
+      const h=document.createElement("h2");h.textContent=t;w.appendChild(h);
+      const g=document.createElement("div");g.className="g";a.forEach(f=>g.appendChild(widget(f)));w.appendChild(g);
+    });
+    d.appendChild(w);box.appendChild(d);
+    sumItem(it);
+  });
+}
+
+$("dup").onclick=()=>{
+  const seen={},used={};
+  items.forEach(it=>{used[fv(it.p,"cProd")]=1});
+  items.forEach(it=>{
+    const f=it.p.filter(x=>x.t==="cProd")[0];if(!f)return;
+    if(!seen[f.val]){seen[f.val]=1;return}
+    let k=0,cand;
+    do{cand=f.val+String.fromCharCode(65+k);k++}while(used[cand]&&k<26);
+    used[cand]=1;setv(f,cand.slice(0,60));
+  });
+};
+$("sum").onclick=()=>{
+  const sm=(k,t)=>items.reduce((a,it)=>a+(parseFloat(fv(it[k],t))||0),0);
+  const set=(t,v)=>{const f=S.tot.filter(x=>x.t===t)[0];if(f)setv(f,v.toFixed(2))};
+  set("vBC",sm("i","vBC"));set("vICMS",sm("i","vICMS"));set("vBCST",sm("i","vBCST"));set("vST",sm("i","vICMSST"));
+  set("vProd",sm("p","vProd"));set("vFrete",sm("p","vFrete"));set("vSeg",sm("p","vSeg"));set("vDesc",sm("p","vDesc"));set("vOutro",sm("p","vOutro"));
+};
+
+function paste(txt){
+  const who=$("who").value,tg=who==="d"?"dest":"emit";
+  const bm=txt.match(new RegExp("<"+tg+">[\\s\\S]*?</"+tg+">")),src=bm?bm[0]:txt;
+  let n=0;const miss=[];
+  pd(who).forEach(d=>{
+    const m=src.match(new RegExp("<"+d[0]+">([\\s\\S]*?)</"+d[0]+">"));if(!m)return;
+    let v=unesc(m[1]).trim();if(!v)return;
+    const f=P[who].filter(x=>x.t===d[0])[0];
+    if(!f){miss.push(d[0]);return}
+    if(d[3]==="n")v=v.replace(/\D/g,"");
+    setv(f,v.slice(0,f.max));n++;
+  });
+  if(!n){$("pm").textContent="Não achei tags de "+(who==="d"?"destinatário":"emitente")+" no texto colado.";return}
+  try{localStorage.setItem("p_"+who,src);$("useb").hidden=false}catch(e){}
+  $("pm").textContent=n+" campo(s) preenchido(s)."+(miss.length?" Não existem neste XML: "+miss.join(", ")+".":"");
+}
+const fb=()=>{$("ta").focus();$("pm").textContent="O navegador bloqueou o botão. Clique na caixa e use Ctrl+V."};
+$("pb").onclick=()=>{
+  if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{$("ta").value=t;paste(t)}).catch(fb);else fb();
+};
+$("ta").onpaste=e=>paste((e.clipboardData||window.clipboardData).getData("text"));
+$("useb").onclick=()=>{try{paste(localStorage.getItem("p_"+$("who").value)||"")}catch(e){}};
+$("who").onchange=()=>{try{$("useb").hidden=!localStorage.getItem("p_"+$("who").value)}catch(e){}};
+
+$("reset").onclick=()=>{F.forEach(f=>{f.val=f.orig;if(f.inp)f.inp.value=f.orig;mark(f)});items.forEach(sumItem);stat()};
+$("save").onclick=()=>{
+  const ed=F.slice().sort((a,b)=>a.start-b.start);
+  let out="",pos=0;
+  ed.forEach(f=>{out+=raw.slice(pos,f.start);out+=f.val===f.orig?raw.slice(f.start,f.end):esc(f.val);pos=f.end});
+  out+=raw.slice(pos);
+  if(!$("nl").hidden&&$("norm").checked)out=out.replace(/<det>(\s*)<nItem>(\d+)<\/nItem>/g,'<det nItem="$2">$1<nItem>$2</nItem>');
+  let blob;
+  if(enc==="iso-8859-1"){const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;blob=new Blob([b],{type:"text/xml"})}
+  else blob=new Blob([new TextEncoder().encode(out)],{type:"text/xml"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name.replace(/\.xml$/i,"")+"_editado.xml";
+  document.body.appendChild(a);a.click();a.remove();
+};
+
+const dz=$("drop");
+dz.onclick=()=>$("file").click();
+$("file").onchange=e=>{if(e.target.files[0])load(e.target.files[0])};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add("on")};
+dz.ondragleave=()=>dz.classList.remove("on");
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove("on");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])};
+})();
+</script>
+</body>
+</html>

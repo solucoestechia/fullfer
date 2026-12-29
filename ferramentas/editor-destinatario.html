@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editor de destinatário – XML NF-e</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#d9dde3;--ac:#1f6feb;--acx:#fff;--chg:#e3f6e8;--bad:#c0392b;--good:#1a7f37;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343a42;--ac:#4c8dff;--acx:#0b1220;--chg:#17331f;--bad:#ff7b6e;--good:#56d364}}
+:root[data-theme="dark"]{--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#9aa3ad;--bd:#343a42;--ac:#4c8dff;--acx:#0b1220;--chg:#17331f;--bad:#ff7b6e;--good:#56d364}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:0 0 10px}
+p.s{color:var(--mut);margin:0 0 16px}
+.drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:26px;text-align:center;cursor:pointer}
+.drop.on{border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mut)}
+label b{color:var(--tx);font-weight:600}
+input{font:inherit;width:100%;margin-top:2px;padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+input.c{background:var(--chg)}
+.w2{grid-column:span 2}
+@media(max-width:520px){.w2{grid-column:span 1}}
+textarea{font:13px/1.4 ui-monospace,Consolas,monospace;width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);resize:vertical}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.side{position:sticky;top:16px}
+.side .card{margin-top:0}
+.side h3{font-size:14px;margin:14px 0 6px}
+.side h3:first-of-type{margin-top:0}
+.side p,.side li{font-size:13px;color:var(--mut);margin:0 0 6px}
+.side ol{padding-left:18px;margin:0}
+.side pre{margin:6px 0;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:12px/1.45 ui-monospace,Consolas,monospace;overflow-x:auto}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.side{position:static}}
+.msg{margin-top:8px;color:var(--mut);font-size:13px}
+.ok{color:var(--good)}.no{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Editor de destinatário – XML de NF-e</h1>
+<p class="s">Altere os dados do destinatário para testar na sua base. O resto do arquivo permanece idêntico, caractere por caractere. Tudo roda no navegador; o XML não é enviado a lugar nenhum.</p>
+
+<div class="lay"><div class="col">
+<div class="drop" id="drop">Arraste o XML aqui ou clique para escolher<input type="file" id="file" accept=".xml,text/xml" hidden></div>
+
+<div class="card" id="box" hidden>
+  <div class="bar">
+    <div><strong id="fname"></strong><div class="msg" id="info"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="reset">Restaurar original</button>
+      <button class="p" id="save">Baixar XML editado</button>
+    </div>
+  </div>
+  <label id="nl" hidden style="margin-top:10px;color:var(--tx);font-size:14px"><input type="checkbox" id="norm" checked style="width:auto;margin:0 6px 0 0">Corrigir estrutura do XML (acrescenta <code>nItem</code> no <code>&lt;det&gt;</code>, como o ADM exige)</label>
+</div>
+<div class="card" id="cp" hidden><h2>Colar inteligente</h2>
+  <p class="msg" style="margin:0 0 8px">Copie o bloco &lt;dest&gt; de outro XML (ou só as tags) e cole aqui. Cada dado vai para o campo certo.</p>
+  <textarea id="ta" rows="3" placeholder="Cole aqui com Ctrl+V…"></textarea>
+  <div class="bar" style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="pb">Colar da área de transferência</button><button id="useb" hidden>Aplicar dados salvos</button></div><span class="msg" id="pm" style="margin:0"></span></div>
+</div>
+<div class="card" id="c1" hidden><h2>Identificação</h2><div class="g" id="g1"></div></div>
+<div class="card" id="c2" hidden><h2>Endereço</h2><div class="g" id="g2"></div><div class="msg" id="st"></div></div>
+</div>
+<aside class="side"><div class="card">
+<h3>Para que serve</h3>
+<p>Troca os dados do <b>destinatário</b> de um XML de NF-e pelos dados da empresa da sua base de teste. Assim o ADM consegue carregar o XML. O resto do arquivo não é alterado.</p>
+<h3>Passo a passo</h3>
+<ol>
+<li>Carregue o XML aqui.</li>
+<li>Abra, no Bloco de Notas, um XML que já tenha os dados da sua base e copie do <b>&lt;dest&gt;</b> até o <b>&lt;/dest&gt;</b>.</li>
+<li>Clique em <b>Colar</b> (ou use Ctrl+V na caixa). Os campos são preenchidos sozinhos.</li>
+<li>Confira os campos em verde e clique em <b>Baixar XML editado</b>.</li>
+<li>Carregue o arquivo baixado no ADM.</li>
+</ol>
+<h3>Exemplo do que copiar</h3>
+<pre>&lt;dest&gt;
+  &lt;CNPJ&gt;00000000000000&lt;/CNPJ&gt;
+  &lt;xNome&gt;EMPRESA DA BASE&lt;/xNome&gt;
+  &lt;enderDest&gt;
+    &lt;xLgr&gt;RUA EXEMPLO&lt;/xLgr&gt;
+    &lt;nro&gt;100&lt;/nro&gt;
+    &lt;cMun&gt;0000000&lt;/cMun&gt;
+    &lt;CEP&gt;00000000&lt;/CEP&gt;
+    ...
+  &lt;/enderDest&gt;
+  &lt;IE&gt;000000000&lt;/IE&gt;
+&lt;/dest&gt;</pre>
+<p>Pode copiar só algumas tags, se quiser mudar só parte dos dados.</p>
+<h3>Bom saber</h3>
+<p>Os dados colados ficam salvos neste navegador. Na próxima vez, use <b>Aplicar dados salvos</b>.</p>
+<p>Se o ADM avisar que o fornecedor não está cadastrado, é só cadastrá-lo na base de teste.</p>
+<p>Use o arquivo editado só em testes: a assinatura digital original deixa de valer.</p>
+</div></aside></div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var raw="",enc="utf-8",name="nfe.xml",F=[];
+// [tag, rótulo, tamanho máx., grupo, largura dupla, apenas dígitos]
+var DEF=[
+["CNPJ","CNPJ",14,1,0,1],["CPF","CPF",11,1,0,1],["idEstrangeiro","ID estrangeiro",20,1,0,0],
+["xNome","Nome / Razão social",60,1,1,0],["IE","Inscrição estadual (IE)",14,1,0,0],
+["indIEDest","indIEDest (1, 2 ou 9)",1,1,0,1],["ISUF","Inscrição SUFRAMA",9,1,0,1],["IM","Inscrição municipal",15,1,0,0],["email","E-mail",60,1,1,0],
+["xLgr","Logradouro",60,2,1,0],["nro","Número",60,2,0,0],["xCpl","Complemento",60,2,0,0],["xBairro","Bairro",60,2,0,0],
+["cMun","Código do município (IBGE)",7,2,0,1],["xMun","Município",60,2,0,0],["UF","UF",2,2,0,0],
+["CEP","CEP",8,2,0,1],["cPais","Código do país",4,2,0,1],["xPais","País",60,2,0,0],["fone","Telefone",14,2,0,1]
+];
+function unesc(s){return s.replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&")}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function tv(b,t){var m=b.match(new RegExp("<"+t+">([\\s\\S]*?)</"+t+">"));return m?unesc(m[1]):""}
+
+function cnpjOk(v){
+  if(v.length!==14||/^(\d)\1+$/.test(v))return false;
+  function d(n){var s=0,p=n-7;for(var i=0;i<n;i++){s+=+v[i]*p--;if(p<2)p=9}var r=s%11;return r<2?0:11-r}
+  return d(12)==+v[12]&&d(13)==+v[13];
+}
+function cpfOk(v){
+  if(v.length!==11||/^(\d)\1+$/.test(v))return false;
+  function d(n){var s=0;for(var i=0;i<n;i++)s+=+v[i]*(n+1-i);var r=(s*10)%11;return r===10?0:r}
+  return d(9)==+v[9]&&d(10)==+v[10];
+}
+
+function load(file){
+  name=file.name;
+  var r=new FileReader();
+  r.onload=function(){
+    var buf=new Uint8Array(r.result);
+    var head=String.fromCharCode.apply(null,buf.slice(0,200));
+    var m=head.match(/encoding=["']([^"']+)["']/i);
+    enc=m?m[1].toLowerCase():"utf-8";
+    if(enc!=="utf-8"&&enc!=="iso-8859-1"){enc="utf-8"}
+    raw=new TextDecoder(enc).decode(buf);
+    parse();
+  };
+  r.readAsArrayBuffer(file);
+}
+
+function parse(){
+  var d=raw.match(/<dest>[\s\S]*?<\/dest>/);
+  if(!d){alert("Não encontrei o bloco <dest> neste arquivo (NFC-e sem destinatário, por exemplo).");return}
+  F=[];
+  DEF.forEach(function(x){
+    var c=d[0].match(new RegExp("<"+x[0]+">([\\s\\S]*?)</"+x[0]+">"));
+    if(!c)return;
+    var st=d.index+c.index+x[0].length+2,v=unesc(c[1]);
+    F.push({t:x[0],l:x[1],max:x[2],g:x[3],w:x[4],num:x[5],start:st,end:st+c[1].length,orig:v,val:v});
+  });
+  $("nl").hidden=!/<det>\s*<nItem>/.test(raw);
+  var emit=raw.match(/<emit>[\s\S]*?<\/emit>/);
+  $("fname").textContent=name;
+  $("info").textContent="NF "+(tv(raw,"nNF")||"?")+" · emitente: "+(emit?tv(emit[0],"xNome"):"?")+" · encoding "+enc.toUpperCase();
+  ["box","cp","c1","c2"].forEach(function(i){$(i).hidden=false});
+  try{$("useb").hidden=!localStorage.getItem("dest_salvo")}catch(e){}
+  render();
+}
+
+function render(){
+  $("g1").innerHTML="";$("g2").innerHTML="";
+  F.forEach(function(f){
+    var lb=document.createElement("label"),inp=document.createElement("input");
+    if(f.w)lb.className="w2";
+    lb.innerHTML="<b>"+f.l+"</b> <span style='opacity:.6'>&lt;"+f.t+"&gt;</span><span class='v'></span>";
+    inp.value=f.val;inp.maxLength=f.max;
+    inp.oninput=function(){f.val=inp.value;check(f,inp,lb)};
+    inp.onblur=function(){
+      if(f.num){var s=inp.value.replace(/\D/g,"");if(s!==inp.value){inp.value=s;f.val=s}}
+      check(f,inp,lb);
+    };
+    lb.appendChild(inp);
+    $("g"+f.g).appendChild(lb);
+    check(f,inp,lb);
+  });
+}
+function check(f,inp,lb){
+  inp.className=f.val!==f.orig?"c":"";
+  var s=lb.querySelector(".v"),n=f.val.replace(/\D/g,"");
+  s.innerHTML="";
+  if(f.t==="CNPJ"&&n.length){s.innerHTML=cnpjOk(n)?" <span class='ok'>✓ dígitos ok</span>":" <span class='no'>dígitos inválidos</span>"}
+  if(f.t==="CPF"&&n.length){s.innerHTML=cpfOk(n)?" <span class='ok'>✓ dígitos ok</span>":" <span class='no'>dígitos inválidos</span>"}
+  var ch=F.filter(function(x){return x.val!==x.orig}).length;
+  $("st").textContent=ch?ch+" campo(s) alterado(s) (em verde).":"Nenhuma alteração ainda.";
+}
+
+function applyPaste(txt){
+  var d=txt.match(/<dest>[\s\S]*?<\/dest>/),src=d?d[0]:txt,n=0,miss=[];
+  DEF.forEach(function(x){
+    var c=src.match(new RegExp("<"+x[0]+">([\\s\\S]*?)</"+x[0]+">"));
+    if(!c)return;
+    var v=unesc(c[1]).trim();
+    if(!v)return;
+    var f=F.filter(function(y){return y.t===x[0]})[0];
+    if(!f){miss.push(x[0]);return}
+    if(x[5])v=v.replace(/\D/g,"");
+    f.val=v.slice(0,f.max);n++;
+  });
+  render();
+  if(!n){$("pm").textContent="Não achei nenhuma tag do destinatário no texto colado.";return}
+  try{localStorage.setItem("dest_salvo",src);$("useb").hidden=false}catch(e){}
+  $("pm").textContent=n+" campo(s) preenchido(s)."+(miss.length?" Não existem neste XML: "+miss.join(", ")+".":"");
+}
+function fallback(){$("ta").focus();$("pm").textContent="O navegador bloqueou o botão. Clique na caixa e use Ctrl+V."}
+$("pb").onclick=function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){$("ta").value=t;applyPaste(t)}).catch(fallback);
+  }else fallback();
+};
+$("ta").onpaste=function(e){applyPaste((e.clipboardData||window.clipboardData).getData("text"))};
+$("useb").onclick=function(){try{applyPaste(localStorage.getItem("dest_salvo")||"")}catch(e){}};
+
+$("reset").onclick=function(){F.forEach(function(f){f.val=f.orig});render()};
+
+$("save").onclick=function(){
+  var ed=F.slice().sort(function(a,b){return a.start-b.start});
+  var out="",pos=0;
+  ed.forEach(function(f){
+    out+=raw.slice(pos,f.start);
+    out+=f.val===f.orig?raw.slice(f.start,f.end):esc(f.val);
+    pos=f.end;
+  });
+  out+=raw.slice(pos);
+  if($("nl")&&!$("nl").hidden&&$("norm").checked){out=out.replace(/<det>(\s*)<nItem>(\d+)<\/nItem>/g,'<det nItem="$2">$1<nItem>$2</nItem>')}
+  var blob;
+  if(enc==="iso-8859-1"){
+    var b=new Uint8Array(out.length);
+    for(var i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;
+    blob=new Blob([b],{type:"text/xml"});
+  }else{
+    blob=new Blob([new TextEncoder().encode(out)],{type:"text/xml"});
+  }
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=name.replace(/\.xml$/i,"")+"_editado.xml";
+  document.body.appendChild(a);a.click();a.remove();
+};
+
+var dz=$("drop");
+dz.onclick=function(){$("file").click()};
+$("file").onchange=function(e){if(e.target.files[0])load(e.target.files[0])};
+dz.ondragover=function(e){e.preventDefault();dz.classList.add("on")};
+dz.ondragleave=function(){dz.classList.remove("on")};
+dz.ondrop=function(e){e.preventDefault();dz.classList.remove("on");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0])};
+})();
+</script>
+</body>
+</html>

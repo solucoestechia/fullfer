@@ -1,82 +1,61 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini CMS - Tutoriais</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
-    h1 { margin-bottom: 10px; }
-    #search { width: 100%; padding: 10px; font-size: 16px; margin-bottom: 20px; }
-    .post { background: #fff; padding: 15px; border-radius: 8px; margin-bottom: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .post img { max-width: 100%; margin-top: 10px; border-radius: 6px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minhas ferramentas</title>
+<style>
+:root{--side:#14324a;--tx:#e8f0f6;--mut:#8fabc0;--sel:#fff;--seltx:#14324a;--bg:#f4f6f8}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+nav{width:250px;flex:none;background:var(--side);color:var(--tx);padding:20px 12px;overflow-y:auto}
+h1{font-size:18px;padding:0 10px 6px}
+h2{font-size:13px;font-weight:500;color:var(--mut);padding:18px 10px 6px}
+nav a{display:block;color:inherit;text-decoration:none;padding:8px 10px;border-radius:6px}
+nav a:hover{background:#ffffff1a}
+nav a[aria-current]{background:var(--sel);color:var(--seltx);font-weight:600}
+nav a:focus-visible{outline:2px solid #7cc4ff}
+main{flex:1;min-width:0;min-height:0}
+iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+iframe[hidden]{display:none}
+@media(max-width:700px){body{flex-direction:column}nav{width:100%;max-height:40%;padding:10px}}
+</style>
 </head>
 <body>
-  <h1>Mini CMS – Tutoriais</h1>
-  <input id="search" type="text" placeholder="Buscar tutorial..." />
-  <div id="posts"></div>
-
-  <script>
-    const repoUser = "marcosleodido";
-    const repoName = "manual";
-
-    async function getPostsFiles() {
-      const url = `https://api.github.com/repos/${repoUser}/${repoName}/contents/posts`;
-      const resp = await fetch(url);
-      const data = await resp.json();
-
-      return data
-        .filter(item => item.name.endsWith(".json"))
-        .map(item => item.name);
-    }
-
-    async function loadPost(file) {
-      const url = `https://raw.githubusercontent.com/${repoUser}/${repoName}/main/posts/${file}`;
-      const resp = await fetch(url);
-      return resp.json();
-    }
-
-    function renderPosts(postsData) {
-      const container = document.getElementById("posts");
-      container.innerHTML = "";
-
-      postsData.forEach(post => {
-        const div = document.createElement("div");
-        div.className = "post";
-        div.innerHTML = `
-          <h2>${post.titulo}</h2>
-          <p>${post.texto}</p>
-          ${post.imagens?.map(img => `<img src="posts/${img}" />`).join("") || ""}
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    async function main() {
-      const files = await getPostsFiles();
-      const posts = [];
-
-      for (const file of files) {
-        const data = await loadPost(file);
-        posts.push(data);
-      }
-
-      const searchInput = document.getElementById("search");
-      searchInput.addEventListener("input", () => {
-        const termo = searchInput.value.toLowerCase();
-        const filtrado = posts.filter(p =>
-          (p.titulo || "").toLowerCase().includes(termo) ||
-          (p.texto || "").toLowerCase().includes(termo) ||
-          (p.tags || []).join(" ").toLowerCase().includes(termo)
-        );
-        renderPosts(filtrado);
-      });
-
-      renderPosts(posts);
-    }
-
-    main();
-  </script>
+<nav><h1>Minhas ferramentas</h1><div id="menu"></div></nav>
+<main id="area"></main>
+<script>
+// Para adicionar uma ferramenta: coloque o HTML em "ferramentas/" e inclua uma linha aqui.
+var LISTA = [
+  ["XML de NF-e", "Editor completo de XML", "editor-xml-completo"],
+  ["XML de NF-e", "Editor de destinatário", "editor-destinatario"],
+  ["Cálculos", "Índice de redução de ICMS", "reducao-icms"],
+  ["Cálculos", "ICMS em lote", "icms-lote"],
+  ["Cálculos", "Cálculo de múltiplo", "multiplo"],
+  ["Utilidades", "Limpar texto, alíquota e ST", "operacionais"]
+];
+var menu = document.getElementById("menu"), area = document.getElementById("area"), abertas = {}, grupo;
+LISTA.forEach(function (f) {
+  if (f[0] !== grupo) { grupo = f[0]; var h = document.createElement("h2"); h.textContent = grupo; menu.appendChild(h); }
+  var a = document.createElement("a"); a.href = "#" + f[2]; a.textContent = f[1]; menu.appendChild(a);
+});
+function abrir() {
+  var id = location.hash.slice(1);
+  var f = LISTA.filter(function (x) { return x[2] === id; })[0] || LISTA[0];
+  // cada ferramenta é carregada uma vez e fica aberta, para não perder o que foi digitado
+  if (!abertas[f[2]]) {
+    var q = document.createElement("iframe");
+    q.title = f[1]; q.allow = "clipboard-read; clipboard-write"; q.src = "ferramentas/" + f[2] + ".html";
+    area.appendChild(q); abertas[f[2]] = q;
+  }
+  for (var k in abertas) abertas[k].hidden = k !== f[2];
+  menu.querySelectorAll("a").forEach(function (a) {
+    if (a.hash === "#" + f[2]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = f[1] + " – Minhas ferramentas";
+}
+addEventListener("hashchange", abrir); abrir();
+</script>
 </body>
 </html>
